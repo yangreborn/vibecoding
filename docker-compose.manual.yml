@@ -1,0 +1,24 @@
+# 创建一个新的PostgreSQL容器用于测试
+version: '3.8'
+
+services:
+  pgvector-test:
+    image: pgvector/pgvector:pg16
+    container_name: pgvector-test
+    environment:
+      POSTGRES_DB: knowledge_base
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      TZ: Asia/Shanghai
+    ports:
+      - "5434:5432"  # 使用不同的端口避免冲突
+    volumes:
+      - pgvector_test_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgvector_test_data:

@@ -1,0 +1,51 @@
+# ============================================================
+# 注意：你已经有了PostgreSQL和Redis容器，不需要使用此文件
+# ============================================================
+# 你的配置：
+#   - PostgreSQL: my-pgvector (端口 5433)
+#   - Redis: (端口 6380)
+# ============================================================
+#
+# 此文件仅供参考，如果你想用独立的Docker环境部署：
+# ============================================================
+
+version: '3.8'
+
+services:
+  # PostgreSQL（带pgvector）- 仅作为参考，你已有my-pgvector
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: knowledge-db
+    environment:
+      POSTGRES_DB: knowledge_base
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      TZ: Asia/Shanghai
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis - 仅作为参考，你已有Redis
+  redis:
+    image: redis:7-alpine
+    container_name: knowledge-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:
